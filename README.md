@@ -4,6 +4,8 @@ Floater is a small native macOS app switcher. Press **Command–Escape** to open
 
 Floater supplements Mission Control. macOS keeps control of the three-finger trackpad gesture, so this app does not replace or intercept that system gesture.
 
+Floater stays available as a menu bar app when its switcher is closed. Press **Command–Q** to quit it. To have it launch when you sign in, open **Settings…** from the Floater menu and turn on **Start at Login**. macOS may ask you to approve it in **System Settings → General → Login Items**.
+
 ## Requirements
 
 - macOS 14 or later
@@ -64,6 +66,7 @@ Create the `FloaterNotary` profile once with `xcrun notarytool store-credentials
 - Window names and activation depend on what each app exposes to macOS.
 - Browsers are listed by window. Floater does not enumerate individual tabs.
 - The shortcut is fixed to Command–Escape.
+- Start at Login is optional and managed by macOS Login Items.
 - Capturing previews and raising windows rely on separate macOS privacy permissions.
 
 ## Development

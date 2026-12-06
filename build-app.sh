@@ -17,6 +17,7 @@ SWIFT_FRAMEWORKS=(
   -framework Carbon
   -framework ApplicationServices
   -framework ScreenCaptureKit
+  -framework ServiceManagement
 )
 
 swiftc \

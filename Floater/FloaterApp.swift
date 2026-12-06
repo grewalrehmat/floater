@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -17,12 +18,13 @@ struct FloaterApp: App {
             Divider()
             SettingsLink { Text("Settings…") }
             Button("Quit Floater") { NSApp.terminate(nil) }
+                .keyboardShortcut("q", modifiers: .command)
         }
         .menuBarExtraStyle(.menu)
 
         Settings {
             SettingsView()
-                .frame(width: 440, height: 260)
+                .frame(width: 440, height: 390)
         }
     }
 }
@@ -84,6 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, self.panel?.isVisible == true else { return event }
+            if event.keyCode == 12, event.modifierFlags.contains(.command) {
+                NSApp.terminate(nil)
+                return nil
+            }
             switch event.keyCode {
             case 53:
                 if self.model.showingWindows { self.model.backToApps() }
@@ -147,8 +153,39 @@ private final class SettingsPermissionModel: ObservableObject {
     }
 }
 
+@MainActor
+private final class LoginItemModel: ObservableObject {
+    @Published private(set) var status = SMAppService.mainApp.status
+    @Published private(set) var errorMessage: String?
+
+    var isEnabled: Bool {
+        status == .enabled || status == .requiresApproval
+    }
+
+    func refresh() {
+        status = SMAppService.mainApp.status
+    }
+
+    func setEnabled(_ enabled: Bool) {
+        errorMessage = nil
+        do {
+            if enabled { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+            refresh()
+        } catch {
+            refresh()
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func openLoginItemsSettings() {
+        SMAppService.openSystemSettingsLoginItems()
+    }
+}
+
 private struct SettingsView: View {
     @ObservedObject private var permission = SettingsPermissionModel()
+    @ObservedObject private var loginItem = LoginItemModel()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -156,6 +193,36 @@ private struct SettingsView: View {
                 .font(.title2.weight(.semibold))
         Text("Open Floater with **Command–Escape**. The three or four finger Mission Control gesture is managed by macOS and cannot be reassigned by this app.")
                 .foregroundStyle(.secondary)
+            Divider()
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Start at Login")
+                        .fontWeight(.medium)
+                    Text(loginStatusDescription)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("Start at Login", isOn: Binding(
+                    get: { loginItem.isEnabled },
+                    set: { loginItem.setEnabled($0) }
+                ))
+                .labelsHidden()
+            }
+            if loginItem.status == .requiresApproval {
+                HStack {
+                    Text("Allow Floater in Login Items to finish setup.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Open Login Items", action: loginItem.openLoginItemsSettings)
+                }
+            }
+            if let errorMessage = loginItem.errorMessage {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
             Divider()
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: permission.trusted ? "checkmark.circle.fill" : "rectangle.on.rectangle")
@@ -176,5 +243,19 @@ private struct SettingsView: View {
             HStack { Spacer(); Button("Check Permission", action: permission.refresh) }
         }
         .padding(24)
+        .onAppear { loginItem.refresh() }
+    }
+
+    private var loginStatusDescription: String {
+        switch loginItem.status {
+        case .enabled:
+            "Floater will be ready in the menu bar after you sign in."
+        case .requiresApproval:
+            "Waiting for approval in System Settings."
+        case .notFound:
+            "Move Floater to Applications, then try again."
+        default:
+            "Keep Floater in the menu bar and start it when you sign in."
+        }
     }
 }
