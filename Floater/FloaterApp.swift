@@ -18,7 +18,6 @@ struct FloaterApp: App {
             Divider()
             SettingsLink { Text("Settings…") }
             Button("Quit Floater") { NSApp.terminate(nil) }
-                .keyboardShortcut("q", modifiers: .command)
         }
         .menuBarExtraStyle(.menu)
 
@@ -39,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         hotKeyManager = HotKeyManager { [weak self] in self?.toggleFloater() }
+        installKeyMonitor()
     }
 
     func showFloater() {
@@ -85,11 +85,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func installKeyMonitor() {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, self.panel?.isVisible == true else { return event }
-            if event.keyCode == 12, event.modifierFlags.contains(.command) {
-                NSApp.terminate(nil)
+            guard let self else { return event }
+            let commandModifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+            if event.keyCode == 12, commandModifiers == .command {
                 return nil
             }
+            guard self.panel?.isVisible == true else { return event }
             switch event.keyCode {
             case 53:
                 if self.model.showingWindows { self.model.backToApps() }
@@ -119,7 +120,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func dismissFloater() {
         panel?.orderOut(nil)
-        if let keyMonitor { NSEvent.removeMonitor(keyMonitor); self.keyMonitor = nil }
         if model.showingWindows { model.backToApps() }
     }
 
