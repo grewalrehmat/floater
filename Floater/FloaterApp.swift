@@ -2,12 +2,12 @@ import AppKit
 import SwiftUI
 
 @main
-struct RadialSwitcherApp: App {
+struct FloaterApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Radial Switcher", systemImage: "circle.grid.3x3.fill") {
-            Button("Show App Switcher") { appDelegate.showSwitcher() }
+        MenuBarExtra("Floater", systemImage: "circle.grid.3x3.fill") {
+            Button("Open Floater") { appDelegate.showFloater() }
             Divider()
             Text("Shortcut: ⌘ Esc")
                 .foregroundStyle(.secondary)
@@ -16,7 +16,7 @@ struct RadialSwitcherApp: App {
                 .foregroundStyle(.secondary)
             Divider()
             SettingsLink { Text("Settings…") }
-            Button("Quit Radial Switcher") { NSApp.terminate(nil) }
+            Button("Quit Floater") { NSApp.terminate(nil) }
         }
         .menuBarExtraStyle(.menu)
 
@@ -29,17 +29,17 @@ struct RadialSwitcherApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let model = SwitcherModel()
+    private let model = FloaterModel()
     private var hotKeyManager: HotKeyManager?
-    private var panel: SwitcherPanel?
+    private var panel: FloaterPanel?
     private var keyMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        hotKeyManager = HotKeyManager { [weak self] in self?.toggleSwitcher() }
+        hotKeyManager = HotKeyManager { [weak self] in self?.toggleFloater() }
     }
 
-    func showSwitcher() {
+    func showFloater() {
         model.refresh()
         guard !model.apps.isEmpty else {
             NSSound.beep()
@@ -59,16 +59,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installKeyMonitor()
     }
 
-    func toggleSwitcher() {
+    func toggleFloater() {
         guard let panel, panel.isVisible else {
-            showSwitcher()
+            showFloater()
             return
         }
-        dismissSwitcher()
+        dismissFloater()
     }
 
     private func createPanel() {
-        let panel = SwitcherPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 600), styleMask: [.borderless], backing: .buffered, defer: false)
+        let panel = FloaterPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 600), styleMask: [.borderless], backing: .buffered, defer: false)
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -76,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
-        panel.contentView = NSHostingView(rootView: SwitcherView(model: model, onDismiss: { [weak self] in self?.dismissSwitcher() }))
+        panel.contentView = NSHostingView(rootView: FloaterView(model: model, onDismiss: { [weak self] in self?.dismissFloater() }))
         self.panel = panel
     }
 
@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switch event.keyCode {
             case 53:
                 if self.model.showingWindows { self.model.backToApps() }
-                else { self.dismissSwitcher() }
+                else { self.dismissFloater() }
                 return nil
             case 123, 126:
                 if self.model.showingWindows { self.model.selectNextWindow(delta: -1) }
@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return nil
             case 36, 76:
                 if self.model.showingWindows, let window = self.model.windows[safe: self.model.selectedWindowIndex] {
-                    self.dismissSwitcher()
+                    self.dismissFloater()
                     self.model.activateWindow(window)
                 } else if let app = self.model.apps[safe: self.model.selectedAppIndex] {
                     self.model.openApp(app)
@@ -111,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func dismissSwitcher() {
+    private func dismissFloater() {
         panel?.orderOut(nil)
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor); self.keyMonitor = nil }
         if model.showingWindows { model.backToApps() }
@@ -123,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-private final class SwitcherPanel: NSPanel {
+private final class FloaterPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }
@@ -152,9 +152,9 @@ private struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Label("Radial Switcher", systemImage: "circle.grid.3x3.fill")
+            Label("Floater", systemImage: "circle.grid.3x3.fill")
                 .font(.title2.weight(.semibold))
-        Text("Open the switcher with **Command–Escape**. The three or four finger Mission Control gesture is managed by macOS and cannot be reassigned by this app.")
+        Text("Open Floater with **Command–Escape**. The three or four finger Mission Control gesture is managed by macOS and cannot be reassigned by this app.")
                 .foregroundStyle(.secondary)
             Divider()
             HStack(alignment: .top, spacing: 12) {
@@ -163,7 +163,7 @@ private struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Window access")
                         .fontWeight(.medium)
-                    Text(permission.trusted ? "Accessibility access is enabled. The switcher can try to raise the selected window." : "Optional. Without access, app switching still works; window titles and exact window selection may be limited.")
+                    Text(permission.trusted ? "Accessibility access is enabled. Floater can try to raise the selected window." : "Optional. Without access, app switching still works; window titles and exact window selection may be limited.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

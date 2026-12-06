@@ -10,8 +10,8 @@ case "${1:-}" in
   *) echo "Usage: $0 [--no-build]" >&2; exit 2 ;;
 esac
 
-APP="$ROOT/outputs/RadialSwitcher.app"
-ARCHIVE="$ROOT/outputs/RadialSwitcher-macos-universal.zip"
+APP="$ROOT/outputs/Floater.app"
+ARCHIVE="$ROOT/outputs/Floater-macos-universal.zip"
 if [[ ! -d "$APP" ]]; then
   echo "App bundle not found. Run ./build-app.sh first." >&2
   exit 1

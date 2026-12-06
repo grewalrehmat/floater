@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "RadialSwitcher",
+    name: "Floater",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "RadialSwitcher", targets: ["RadialSwitcher"])],
+    products: [.executable(name: "Floater", targets: ["Floater"])],
     targets: [
-        .executableTarget(name: "RadialSwitcher", path: "RadialSwitcher")
+        .executableTarget(name: "Floater", path: "Floater", exclude: ["Info.plist"])
     ]
 )

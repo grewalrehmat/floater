@@ -17,12 +17,12 @@ In Terminal, from a checkout of this repository:
 ```sh
 xcode-select --install
 ./build-app.sh
-open outputs/RadialSwitcher.app
+open outputs/Floater.app
 ```
 
-The build creates a universal app for Apple Silicon and Intel in `outputs/RadialSwitcher.app`. If a valid Apple Development or Developer ID Application identity is available in your Keychain, the script uses it. You can choose another local identity with `RADIAL_SWITCHER_SIGNING_IDENTITY`. If no identity is available, the app is ad-hoc signed for local use.
+The build creates a universal app for Apple Silicon and Intel in `outputs/Floater.app`. If a valid Apple Development or Developer ID Application identity is available in your Keychain, the script uses it. You can choose another local identity with `FLOATER_SIGNING_IDENTITY`. If no identity is available, the app is ad-hoc signed for local use.
 
-To install it, drag `outputs/RadialSwitcher.app` into **Applications**. For an ad-hoc signed build, macOS may show a first-open warning; Control-click the app in Finder and choose **Open**. Screen Recording and Accessibility permissions are per Mac and must be granted on each system.
+To install it, drag `outputs/Floater.app` into **Applications**. For an ad-hoc signed build, macOS may show a first-open warning; Control-click the app in Finder and choose **Open**. Screen Recording and Accessibility permissions are per Mac and must be granted on each system.
 
 ## Create an installable archive
 
@@ -30,12 +30,12 @@ To install it, drag `outputs/RadialSwitcher.app` into **Applications**. For an a
 ./package-app.sh
 ```
 
-The script builds the app and creates `outputs/RadialSwitcher-macos-universal.zip`. Copy that archive to another Mac, unzip it, and move the app into Applications. The archive is ignored by Git and is not part of source pushes.
+The script builds the app and creates `outputs/Floater-macos-universal.zip`. Copy that archive to another Mac, unzip it, and move the app into Applications. The archive is ignored by Git and is not part of source pushes.
 
 For public distribution, sign with a **Developer ID Application** certificate and notarize the app with Apple. Set the identity without putting it in source control:
 
 ```sh
-export RADIAL_SWITCHER_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export FLOATER_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)"
 ./build-app.sh
 ```
 
@@ -43,10 +43,10 @@ Create a temporary archive for notarization, then staple the accepted ticket and
 
 ```sh
 ditto -c -k --sequesterRsrc --keepParent \
-  outputs/RadialSwitcher.app outputs/RadialSwitcher-notarization.zip
-xcrun notarytool submit outputs/RadialSwitcher-notarization.zip \
+  outputs/Floater.app outputs/Floater-notarization.zip
+xcrun notarytool submit outputs/Floater-notarization.zip \
   --keychain-profile FloaterNotary --wait
-xcrun stapler staple outputs/RadialSwitcher.app
+xcrun stapler staple outputs/Floater.app
 ./package-app.sh --no-build
 ```
 
@@ -56,6 +56,7 @@ Create the `FloaterNotary` profile once with `xcrun notarytool store-credentials
 
 - **Screen Recording** enables window preview images. Floater keeps captured images in memory and does not save them. After granting access, quit and reopen Floater.
 - **Accessibility** is optional. It lets Floater ask a target app to raise a particular window; app-level switching still works without it.
+- The bundle identifier is now `com.codex.Floater`; macOS may treat this renamed app as a new app and ask you to grant these permissions again.
 
 ## Privacy and limitations
 
