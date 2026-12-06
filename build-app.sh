@@ -4,13 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
-SIGNING_IDENTITY="${RADIAL_SWITCHER_SIGNING_IDENTITY:-}"
+SIGNING_IDENTITY="${FLOATER_SIGNING_IDENTITY:-}"
 if [[ -z "$SIGNING_IDENTITY" ]]; then
   SIGNING_IDENTITY="$(security find-identity -v -p codesigning | awk -F '\"' '/Developer ID Application:|Apple Development:/ { print $2; exit }')"
 fi
 
 mkdir -p "$ROOT/work/SwiftModuleCache-arm64" "$ROOT/work/SwiftModuleCache-x86_64"
-SWIFT_SOURCES=("$ROOT"/RadialSwitcher/*.swift)
+SWIFT_SOURCES=("$ROOT"/Floater/*.swift)
 SWIFT_FRAMEWORKS=(
   -framework AppKit
   -framework SwiftUI
@@ -22,38 +22,38 @@ SWIFT_FRAMEWORKS=(
 swiftc \
   -target arm64-apple-macosx14.0 \
   -module-cache-path "$ROOT/work/SwiftModuleCache-arm64" \
-  -O -o "$ROOT/work/RadialSwitcher-arm64" \
+  -O -o "$ROOT/work/Floater-arm64" \
   "${SWIFT_SOURCES[@]}" "${SWIFT_FRAMEWORKS[@]}"
 
 swiftc \
   -target x86_64-apple-macosx14.0 \
   -module-cache-path "$ROOT/work/SwiftModuleCache-x86_64" \
-  -O -o "$ROOT/work/RadialSwitcher-x86_64" \
+  -O -o "$ROOT/work/Floater-x86_64" \
   "${SWIFT_SOURCES[@]}" "${SWIFT_FRAMEWORKS[@]}"
 
 lipo -create \
-  "$ROOT/work/RadialSwitcher-arm64" \
-  "$ROOT/work/RadialSwitcher-x86_64" \
-  -output "$ROOT/work/RadialSwitcher"
+  "$ROOT/work/Floater-arm64" \
+  "$ROOT/work/Floater-x86_64" \
+  -output "$ROOT/work/Floater"
 
-APP="$ROOT/outputs/RadialSwitcher.app"
-killall RadialSwitcher 2>/dev/null || true
+APP="$ROOT/outputs/Floater.app"
+killall Floater 2>/dev/null || true
 sleep 1
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp work/RadialSwitcher "$APP/Contents/MacOS/RadialSwitcher"
-cp RadialSwitcher/Info.plist "$APP/Contents/Info.plist"
+cp work/Floater "$APP/Contents/MacOS/Floater"
+cp Floater/Info.plist "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 if [[ -n "$SIGNING_IDENTITY" ]]; then
   if [[ "$SIGNING_IDENTITY" == Developer\ ID\ Application:* ]]; then
     codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" \
-      --identifier "com.codex.RadialSwitcher" "$APP"
+      --identifier "com.codex.Floater" "$APP"
   else
     codesign --force --timestamp=none --sign "$SIGNING_IDENTITY" \
-      --identifier "com.codex.RadialSwitcher" "$APP"
+      --identifier "com.codex.Floater" "$APP"
   fi
 else
-  codesign --force --sign - --identifier "com.codex.RadialSwitcher" "$APP"
+  codesign --force --sign - --identifier "com.codex.Floater" "$APP"
 fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 if [[ -n "$SIGNING_IDENTITY" ]]; then

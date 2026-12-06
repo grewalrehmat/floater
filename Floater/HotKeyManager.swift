@@ -20,7 +20,7 @@ final class HotKeyManager {
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let handlerStatus = InstallEventHandler(
             GetApplicationEventTarget(),
-            radialSwitcherHotKeyHandler,
+            floaterHotKeyHandler,
             1,
             &eventType,
             Unmanaged.passUnretained(self).toOpaque(),
@@ -58,7 +58,7 @@ final class HotKeyManager {
     }
 }
 
-private let radialSwitcherHotKeyHandler: EventHandlerProcPtr = { _, event, userData in
+private let floaterHotKeyHandler: EventHandlerProcPtr = { _, event, userData in
     guard let event, let userData else { return OSStatus(eventNotHandledErr) }
     let manager = Unmanaged<HotKeyManager>.fromOpaque(userData).takeUnretainedValue()
     return manager.handle(event)

@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-struct SwitcherView: View {
-    @ObservedObject var model: SwitcherModel
+struct FloaterView: View {
+    @ObservedObject var model: FloaterModel
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

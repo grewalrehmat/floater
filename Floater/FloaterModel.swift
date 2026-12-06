@@ -25,7 +25,7 @@ struct AppWindow: Identifiable, Hashable {
 }
 
 @MainActor
-final class SwitcherModel: ObservableObject {
+final class FloaterModel: ObservableObject {
     @Published private(set) var apps: [RunningApp] = []
     @Published private(set) var windows: [AppWindow] = []
     @Published var selectedAppIndex = 0
